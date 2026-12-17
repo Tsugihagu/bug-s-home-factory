@@ -120,6 +120,7 @@ function displaysongs(song){
 
 let ytPlayer = null;
 let currentVolume = 50;
+let currentIndex = 0;
 
 let tag = document.createElement("script");
 tag.src = "https://www.youtube.com/iframe_api";
@@ -143,7 +144,7 @@ function playsong(index) {
         height: "250",
         width: "50%",
         videoId: song.url,
-        playerVars: { autoplay: 1 },
+        playerVars: { autoplay: 1, origin: window.location.origin },
         events: {
             onReady: (e) => e.target.setVolume(currentVolume),
             onStateChange: (e) => {
@@ -152,6 +153,14 @@ function playsong(index) {
                     buttonTT.play();       
                 } else if (e.data === YT.PlayerState.PAUSED || e.data === YT.PlayerState.ENDED) {
                     buttonTT.reverse();
+                }
+            },
+            onError: (e) => {
+                if (e.data === 101 || e.data === 150) {
+                    console.warn('${song.title}" is restricted from embedding.');
+                    if (currentIndex +1 < songs.length) {
+                        playsong(currentIndex +1);
+                    }
                 }
             }
             
